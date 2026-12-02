@@ -57,8 +57,8 @@
         </div>
 
         <div class="card">
-            <h3 class="section-title" style="margin-bottom: 10px;">Panduan Ujian Tengah Semester (UTS)</h3>
-            <p class="text-secondary" style="font-size: 14px; margin-bottom: 8px;">Alur demo UTS Admin:</p>
+            <h3 class="section-title" style="margin-bottom: 10px;">Panduan Pengelolaan Sistem</h3>
+            <p class="text-secondary" style="font-size: 14px; margin-bottom: 8px;">Alur pengelolaan mata kuliah oleh Admin:</p>
             <ol class="guide-list">
                 <li>Buka menu <a href="{{ route('admin.courses.index') }}">Mata Kuliah</a> lalu klik <em>Tambah Mata Kuliah</em>.</li>
                 <li>Tentukan nama, kode, SKS, dan dosen pengampu mata kuliah.</li>
@@ -182,7 +182,7 @@
                                 <h3 class="item-title">{{ $assignment->title }}</h3>
                                 <div class="item-meta">
                                     <span><x-icon name="book" class="icon-sm" /> {{ $assignment->course->name }}</span>
-                                    <span><x-icon name="clock" class="icon-sm" /> Tenggat {{ $assignment->due_at->format('d M Y, H:i') }}</span>
+                                    <span><x-icon name="clock" class="icon-sm" /> Tenggat {{ $assignment->due_at->timezone(config('app.timezone'))->format('d M Y H:i') }}</span>
                                 </div>
                             </div>
                             <div class="item-actions">
