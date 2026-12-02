@@ -59,20 +59,21 @@ Hasil pemeriksaan menunjukkan bahwa aktivitas utama aplikasi tetap dapat berjala
 
 Pemeriksaan ini dilakukan pada lingkungan lokal, bukan pada Railway.
 
+
 ## 5. Pengujian Otomatis
 
 Pengujian seluruh aplikasi dilakukan menggunakan perintah:
 
 `php artisan test`
 
-Hasil pengujian:
+Hasil pengujian terakhir setelah penggabungan PR Ikhsan:
 
-- 216 test berhasil.
-- 877 assertions.
+- 221 test berhasil.
+- 919 assertions.
 - 0 test gagal.
-- Durasi: 21,26 detik.
+- Durasi: 12,47 detik.
 
-Pengujian khusus yang juga diperiksa:
+Pengujian khusus yang juga diperiksa sebelumnya:
 
 | Pengujian | Hasil |
 |---|---|
@@ -99,11 +100,36 @@ Pemeriksaan ini merupakan pengecekan tampilan dan alur dasar secara lokal, bukan
 
 ## 7. Kegiatan READ
 
-Kegiatan READ bersama Yusuf mengenai Course Enrollment dan File Lifecycle Cleanup belum dilaksanakan pada saat dokumentasi ini dibuat.
+Pemeriksaan kode secara mandiri dilakukan pada dua bagian, yaitu Course Enrollment dan File Lifecycle Cleanup.
 
-Kegiatan tersebut masih perlu dilakukan untuk memahami alur pengelolaan pendaftaran mahasiswa pada mata kuliah serta proses penghapusan file ketika data terkait dihapus.
+### 7.1 Course Enrollment
 
-Hasil pembelajaran akan ditambahkan setelah kegiatan READ dilaksanakan.
+Pemeriksaan dilakukan untuk memahami proses pendaftaran dan penghapusan mahasiswa pada mata kuliah.
+
+Hasil pemeriksaan:
+
+- Pendaftaran mahasiswa dilakukan oleh admin melalui halaman detail mata kuliah.
+- Sistem memeriksa role mahasiswa dan mencegah pendaftaran ganda.
+- Data pendaftaran disimpan melalui relasi many-to-many pada tabel `course_user`.
+- Admin dapat menghapus mahasiswa dari mata kuliah.
+- Terdapat pengujian pada `CourseEnrollmentTest.php` untuk proses pendaftaran, pencegahan duplikasi, pembatasan akses, dan penghapusan pendaftaran.
+
+### 7.2 File Lifecycle Cleanup
+
+Pemeriksaan dilakukan untuk memahami proses penyimpanan dan penghapusan file submission serta materi pembelajaran.
+
+Hasil pemeriksaan:
+
+- File submission dan materi disimpan pada storage, sedangkan lokasi dan informasi file dicatat pada database.
+- Model `Submission` dan `Material` menggunakan event `deleting` untuk menghapus file fisik ketika record dihapus.
+- Penghapusan assignment dan course melalui controller melakukan penghapusan data terkait secara berurutan agar proses pembersihan file tetap dijalankan.
+- Pengujian terkait tersedia pada `FileLifecycleCleanupTest.php`, `StudentSubmissionUploadTest.php`, dan `MaterialWebCrudTest.php`.
+
+Pemeriksaan juga menemukan beberapa potensi risiko, seperti kemungkinan file tertinggal jika operasi penghapusan gagal, perbedaan disk penyimpanan API dengan disk penghapusan, serta kegagalan proses antara penyimpanan file dan database.
+
+Temuan tersebut merupakan hasil pembacaan kode dan belum dibuktikan sebagai kegagalan yang benar-benar terjadi.
+
+Pemeriksaan kode ini dilakukan secara mandiri dengan bantuan Copilot. Diskusi READ bersama Yusuf masih perlu dilaksanakan.
 
 ## 8. Integrasi Produksi
 
@@ -123,8 +149,8 @@ Alur yang masih perlu diverifikasi meliputi:
 
 ## 9. Kesimpulan
 
-Pada Minggu 15, pekerjaan yang telah dilakukan berfokus pada pemeriksaan kondisi kosong rekap nilai, pengujian deadline pengumpulan, simulasi Queue Worker dan notifikasi, serta pemeriksaan tampilan aplikasi.
+Pada Minggu 15, pekerjaan yang telah dilakukan berfokus pada pemeriksaan kondisi kosong rekap nilai, pengujian deadline pengumpulan, simulasi Queue Worker dan notifikasi, pemeriksaan tampilan aplikasi, serta pembacaan alur Course Enrollment dan File Lifecycle Cleanup.
 
-Pengujian otomatis seluruh aplikasi berhasil dengan 216 test dan 877 assertions tanpa kegagalan.
+Pengujian otomatis seluruh aplikasi setelah penggabungan PR Ikhsan berhasil dengan 221 test dan 919 assertions tanpa kegagalan.
 
-Kegiatan READ bersama Yusuf dan pengujian integrasi menyeluruh pada Railway masih perlu diselesaikan. Hasil kedua kegiatan tersebut akan ditambahkan setelah benar-benar dilaksanakan.
+Diskusi READ bersama Yusuf dan pengujian integrasi menyeluruh pada Railway masih perlu diselesaikan. Pengujian produksi akan dilanjutkan setelah perubahan anggota kelompok lainnya selesai digabungkan dan diterapkan.

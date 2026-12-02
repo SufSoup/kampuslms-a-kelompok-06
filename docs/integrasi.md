@@ -7,18 +7,19 @@ Dokumentasi ini mencatat hasil pemeriksaan integrasi dan pengujian akhir aplikas
 
 Pengujian yang dicatat pada dokumen ini merupakan pengujian lokal. Pengujian integrasi menyeluruh pada lingkungan produksi Railway dicatat terpisah dan belum dinyatakan selesai.
 
+
 ## 2. Hasil Pengujian Otomatis
 
 Pengujian dilakukan menggunakan perintah:
 
 `php artisan test`
 
-Hasil pengujian:
+Hasil pengujian terakhir setelah penggabungan PR Ikhsan:
 
-- Total test berhasil: 216.
-- Total assertions: 877.
+- Total test berhasil: 221.
+- Total assertions: 919.
 - Test gagal: 0.
-- Durasi pengujian: 21,26 detik.
+- Durasi pengujian: 12,47 detik.
 
 Pengujian mencakup beberapa bagian, antara lain:
 
@@ -30,6 +31,7 @@ Pengujian mencakup beberapa bagian, antara lain:
 - Notifikasi dan Queue.
 - Dashboard, pencarian, dan pagination.
 - Pengelolaan file serta performa query.
+
 
 ## 3. Pemeriksaan Pengumpulan Tugas
 
@@ -113,9 +115,10 @@ Pengujian alur produksi yang masih perlu dilakukan setelah perubahan anggota kel
 
 Pemeriksaan keamanan produksi, termasuk konfigurasi debug, akses file submission, dan pengujian IDOR, juga perlu diverifikasi kembali sesuai rencana integrasi kelompok.
 
+
 ## 8. Kesimpulan
 
-Berdasarkan pengujian lokal, aplikasi KampusLMS berhasil menjalankan seluruh 216 test dengan 877 assertions tanpa kegagalan.
+Berdasarkan pengujian lokal terakhir setelah penggabungan PR Ikhsan, aplikasi KampusLMS berhasil menjalankan 221 test dengan 919 assertions tanpa kegagalan.
 
 Pemeriksaan manual terhadap pengumpulan tugas, Queue Worker, notifikasi, rekap nilai, dashboard, dan pagination juga telah dilakukan pada lingkungan lokal.
 
