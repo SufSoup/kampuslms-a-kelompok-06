@@ -1,5 +1,10 @@
 <x-layout title="{{ $course->name }} — KampusLMS">
     @php
+        $courseStatusLabels = [
+            'draft' => 'Draf',
+            'active' => 'Aktif',
+            'archived' => 'Diarsipkan',
+        ];
         $backRoute = match(auth()->user()->role) {
             'admin' => route('admin.courses.index'),
             'dosen' => route('dosen.courses.index'),
@@ -21,7 +26,7 @@
                 <span class="badge badge-neutral">{{ $course->sks }} SKS</span>
             </div>
             <span class="badge badge-{{ $course->status === 'active' ? 'success' : ($course->status === 'draft' ? 'warning' : 'neutral') }}">
-                Status: {{ ucfirst($course->status) }}
+                Status: {{ $courseStatusLabels[$course->status] }}
             </span>
         </div>
 
@@ -202,7 +207,7 @@
                                         <td class="cell-strong">{{ $student->name }}</td>
                                         <td class="cell-muted">{{ $student->email }}</td>
                                         <td>
-                                            <form method="POST" action="{{ route('admin.courses.enrollments.destroy', [$course, $student]) }}">
+                                            <form method="POST" action="{{ route('admin.courses.enrollments.destroy', [$course, $student]) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pendaftaran mahasiswa ini?');">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-sm">

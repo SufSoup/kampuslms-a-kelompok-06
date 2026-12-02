@@ -54,7 +54,7 @@
                                 <td class="cell-muted">{{ $assignment->due_at->format('d M Y H:i') }}</td>
                                 <td>
                                     <span class="badge {{ $assignment->status === 'published' ? 'badge-success' : 'badge-warning' }}">
-                                        {{ ucfirst($assignment->status) }}
+                                        {{ $assignment->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
                                     </span>
                                 </td>
                                 <td>

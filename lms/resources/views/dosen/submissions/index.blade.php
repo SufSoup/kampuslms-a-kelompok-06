@@ -64,7 +64,7 @@
                                     <td>
                                         <div class="cell-actions">
                                             <a href="{{ route('submissions.download', $submission) }}" class="btn btn-secondary btn-sm">
-                                                <x-icon name="download" class="icon-sm" /> Download
+                                                <x-icon name="download" class="icon-sm" /> Unduh
                                             </a>
                                             <a href="{{ route('dosen.submissions.show', $submission) }}" class="btn btn-secondary btn-sm">Detail</a>
                                             <a href="{{ route('dosen.submissions.grade.edit', $submission) }}" class="btn btn-primary btn-sm">
