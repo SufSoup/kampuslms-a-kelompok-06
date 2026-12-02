@@ -1,12 +1,10 @@
-
 # Dokumentasi Integrasi Proyek KampusLMS
 
 ## 1. Pendahuluan
 
 Dokumentasi ini mencatat hasil pemeriksaan integrasi dan pengujian akhir aplikasi KampusLMS pada Minggu 15. Pemeriksaan dilakukan untuk memastikan fitur utama berjalan dengan baik, hak akses sesuai peran pengguna, serta proses pengumpulan tugas, penilaian, dan notifikasi dapat berjalan sebagaimana mestinya.
 
-Pengujian yang dicatat pada dokumen ini merupakan pengujian lokal. Pengujian integrasi menyeluruh pada lingkungan produksi Railway dicatat terpisah dan belum dinyatakan selesai.
-
+Pengujian dilakukan pada dua lingkungan, yaitu lingkungan lokal dan server produksi Railway. Hasil kedua lingkungan dicatat secara terpisah agar tidak mencampurkan hasil pengujian otomatis lokal dengan hasil pengujian langsung di server produksi.
 
 ## 2. Hasil Pengujian Otomatis
 
@@ -14,12 +12,12 @@ Pengujian dilakukan menggunakan perintah:
 
 `php artisan test`
 
-Hasil pengujian terakhir setelah penggabungan PR Ikhsan:
+Hasil pengujian terakhir setelah penggabungan PR Ikhsan dan Farraz:
 
 - Total test berhasil: 221.
 - Total assertions: 919.
 - Test gagal: 0.
-- Durasi pengujian: 12,47 detik.
+- Durasi pengujian: 54,11 detik.
 
 Pengujian mencakup beberapa bagian, antara lain:
 
@@ -31,7 +29,6 @@ Pengujian mencakup beberapa bagian, antara lain:
 - Notifikasi dan Queue.
 - Dashboard, pencarian, dan pagination.
 - Pengelolaan file serta performa query.
-
 
 ## 3. Pemeriksaan Pengumpulan Tugas
 
@@ -82,7 +79,7 @@ Hasil pemeriksaan menunjukkan bahwa aplikasi tetap dapat menerima aktivitas peng
 
 Catatan: proses pengumpulan tugas tidak secara langsung mengirim notifikasi melalui Queue. Pengujian ini memastikan aktivitas pengumpulan tetap berjalan ketika antrean notifikasi lain masih tertunda.
 
-Pemeriksaan ini dilakukan secara lokal, bukan pada Railway.
+Pemeriksaan lokal ini berbeda dari pengujian Queue Worker di Railway yang dijelaskan pada bagian 7.
 
 ## 6. Pemeriksaan Tampilan dan Pagination
 
@@ -99,27 +96,136 @@ Hasil pemeriksaan:
 
 Pemeriksaan ini merupakan pengecekan tampilan dan alur dasar secara lokal, bukan pengujian menyeluruh untuk seluruh halaman dan ukuran layar.
 
-## 7. Status Integrasi Produksi
+## 7. Hasil Pengujian Integrasi Produksi Railway
 
-Integrasi menyeluruh pada Railway belum dinyatakan selesai.
+Pengujian integrasi dilakukan secara langsung pada server produksi KampusLMS:
 
-Pengujian alur produksi yang masih perlu dilakukan setelah perubahan anggota kelompok lain digabungkan dan diterapkan meliputi:
+`https://kampuslms-a-kelompok-06-production.up.railway.app/`
 
-1. Admin membuat mata kuliah, menetapkan dosen, dan mendaftarkan mahasiswa.
-2. Dosen mengunggah materi dan membuat tugas.
-3. Memastikan notifikasi diterima oleh mahasiswa yang terdaftar.
-4. Memeriksa pengumpulan tepat waktu, terlambat, dan mahasiswa yang tidak mengumpulkan.
-5. Dosen memantau dan memberikan nilai.
-6. Mahasiswa menerima notifikasi nilai dan melihat rekap nilai.
-7. Admin memeriksa statistik dashboard.
+Pengujian menggunakan akun Admin, Dosen, dan Mahasiswa serta mata kuliah khusus pengujian integrasi Week 15.
 
-Pemeriksaan keamanan produksi, termasuk konfigurasi debug, akses file submission, dan pengujian IDOR, juga perlu diverifikasi kembali sesuai rencana integrasi kelompok.
+### 7.1 Persiapan mata kuliah
 
+- Admin berhasil membuat mata kuliah pengujian.
+- Dosen pengampu berhasil ditetapkan.
+- Mahasiswa pengujian berhasil didaftarkan ke mata kuliah.
+- Dosen berhasil mengunggah materi.
+- Dosen berhasil membuat tugas pengujian.
 
-## 8. Kesimpulan
+### 7.2 Notifikasi tugas
 
-Berdasarkan pengujian lokal terakhir setelah penggabungan PR Ikhsan, aplikasi KampusLMS berhasil menjalankan 221 test dengan 919 assertions tanpa kegagalan.
+- Tugas berhasil muncul pada daftar tugas mahasiswa.
+- Notifikasi tugas berhasil diterima mahasiswa setelah Queue Worker dijalankan oleh anggota kelompok.
+- Mahasiswa dapat melihat tugas dari daftar tugas.
 
-Pemeriksaan manual terhadap pengumpulan tugas, Queue Worker, notifikasi, rekap nilai, dashboard, dan pagination juga telah dilakukan pada lingkungan lokal.
+Catatan: notifikasi belum menyediakan navigasi langsung menuju halaman tugas. Mahasiswa perlu membuka tugas melalui daftar tugas.
 
-Namun, hasil tersebut belum menjadi bukti bahwa seluruh alur integrasi produksi di Railway telah selesai. Pengujian produksi akan dilanjutkan setelah perubahan dari anggota kelompok lain tersedia pada lingkungan tersebut.
+### 7.3 Pengumpulan tugas
+
+Pengujian dilakukan terhadap beberapa kondisi:
+
+- Pengumpulan tepat waktu berhasil dilakukan dan submission tersimpan.
+- Pengumpulan terlambat dengan `allow_late = true` berhasil diterima dan ditandai terlambat.
+- Mahasiswa yang tidak mengumpulkan tugas ditampilkan dengan status Belum Mengumpulkan.
+
+### 7.4 Pemantauan dan penilaian
+
+- Dosen berhasil melihat submission mahasiswa.
+- Dosen berhasil memberikan nilai.
+- Nilai yang diberikan dosen berhasil ditampilkan pada rekap nilai mahasiswa.
+- Angka nilai pada rekap mahasiswa sesuai dengan nilai yang diberikan dosen.
+
+### 7.5 Notifikasi nilai
+
+- Mahasiswa berhasil menerima notifikasi setelah dosen memberikan nilai.
+- Nilai dapat diperiksa melalui halaman rekap nilai.
+
+Catatan: isi notifikasi belum menjelaskan secara tegas bahwa tugas sudah dinilai.
+
+### 7.6 Pemeriksaan dashboard admin
+
+- Dashboard Admin berhasil dibuka.
+- Jumlah mata kuliah dan tugas bertambah setelah aktivitas pengujian dilakukan.
+
+Hasil ini menunjukkan bahwa data aktivitas pengujian tercermin pada statistik dashboard yang diperiksa.
+
+## 8. Pemeriksaan Keamanan
+
+Pemeriksaan keamanan dilakukan untuk memeriksa konfigurasi produksi, akses file, dan pengujian hak akses.
+
+### 8.1 Konfigurasi APP_DEBUG
+
+Pemeriksaan pada Railway Variables menunjukkan:
+
+`APP_DEBUG=false`
+
+Hasil: konfigurasi debug pada server produksi sudah dinonaktifkan.
+
+### 8.2 Akses file .env
+
+Perintah yang digunakan:
+
+`curl -I https://kampuslms-a-kelompok-06-production.up.railway.app/.env`
+
+Hasil:
+
+`HTTP/1.1 404 Not Found`
+
+Hasil tersebut menunjukkan file `.env` tidak dapat diakses melalui URL publik yang diperiksa.
+
+### 8.3 Akses file submission tanpa login
+
+Perintah yang digunakan:
+
+`curl -s -o NUL -w "HTTP Status: %{http_code}\nRedirect: %{redirect_url}\n" https://kampuslms-a-kelompok-06-production.up.railway.app/submissions/1/download`
+
+Hasil:
+
+- HTTP Status: 302
+- Redirect: halaman login KampusLMS.
+
+Hasil tersebut menunjukkan pengguna yang belum login diarahkan ke halaman login ketika mencoba mengakses URL download submission yang diperiksa.
+
+### 8.4 Pengujian hak akses dan IDOR
+
+Pengujian otomatis dilakukan menggunakan perintah:
+
+`php artisan test --filter=SecurityMatrixCoverageTest`
+
+Hasil:
+
+- 5 test berhasil.
+- 24 assertions.
+- 0 test gagal.
+
+Skenario yang diperiksa:
+
+1. Mahasiswa terdaftar dapat melihat detail mata kuliah.
+2. Mahasiswa yang tidak terdaftar tidak dapat melihat mata kuliah lain.
+3. Admin dapat mengakses pengelolaan pengguna dan mata kuliah.
+4. Pengguna non-admin tidak dapat mengakses halaman pengelolaan admin.
+5. Role pengguna tidak dapat diubah melalui mass assignment.
+
+Catatan: pengujian IDOR tersebut dijalankan secara lokal, bukan melalui permintaan langsung ke Railway. Hasilnya tidak menyatakan bahwa seluruh endpoint pada matriks keamanan produksi telah diperiksa.
+
+## 9. Temuan Selama Pengujian Integrasi
+
+Selama pengujian produksi ditemukan dua hal terkait proses notifikasi:
+
+1. **Notifikasi pengumpulan tugas:** ketika mahasiswa mengumpulkan tugas, submission berhasil tersimpan dan dapat dilihat dosen. Namun, dosen tidak menerima notifikasi otomatis bahwa mahasiswa telah mengumpulkan tugas.
+
+2. **Kejelasan notifikasi nilai:** notifikasi setelah dosen memberikan nilai berhasil diterima mahasiswa, tetapi isi pesannya belum menjelaskan secara tegas bahwa tugas sudah dinilai. Nilai tetap dapat diperiksa melalui halaman rekap nilai.
+
+Temuan tersebut dicatat sebagai hasil pengujian dan bahan evaluasi. Pengujian integrasi ini tidak mencakup penambahan fitur baru untuk memperbaiki temuan tersebut.
+
+## 10. Kesimpulan
+
+Berdasarkan pengujian otomatis lokal terakhir, aplikasi KampusLMS berhasil menjalankan 221 test dengan 919 assertions tanpa kegagalan.
+
+Pengujian integrasi pada server produksi Railway juga telah dilakukan terhadap alur pembuatan mata kuliah, pengunggahan materi, pembuatan tugas, notifikasi tugas, pengumpulan tepat waktu dan terlambat, pemantauan submission, penilaian, notifikasi nilai, rekap nilai, serta statistik dashboard Admin.
+
+Pemeriksaan keamanan menunjukkan `APP_DEBUG=false`, akses file `.env` menghasilkan HTTP 404, dan akses file submission tanpa login diarahkan ke halaman login. Pengujian IDOR otomatis secara lokal menghasilkan 5 test berhasil dengan 24 assertions.
+
+Selain hasil yang berhasil, ditemukan dua hal terkait notifikasi pengumpulan tugas dan kejelasan notifikasi nilai. Temuan tersebut dicatat sebagai bahan evaluasi integrasi proyek.
+
+Dengan demikian, pengujian alur utama integrasi Week 15 dan pemeriksaan keamanan yang telah disebutkan sudah dilakukan. Hasil pengujian tetap dibedakan berdasarkan lingkungan lokal dan produksi agar dokumentasi sesuai dengan bukti yang diperoleh.
