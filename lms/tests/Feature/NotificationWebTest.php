@@ -37,6 +37,23 @@ class NotificationWebTest extends TestCase
             ->assertDontSee('Notifikasi milik pengguna lain');
     }
 
+    public function test_grade_notification_displays_grading_message(): void
+    {
+        $user = User::factory()->mahasiswa()->create();
+        $this->createNotification($user, [
+            'assignment_title' => 'Tugas Pemrograman Web',
+            'course_name' => 'Pemrograman Web',
+            'message' => 'Tugas Anda sudah dinilai oleh dosen. Buka halaman rekap nilai untuk melihat hasil penilaian.',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Tugas Pemrograman Web')
+            ->assertSee('Pemrograman Web')
+            ->assertSee('Tugas Anda sudah dinilai oleh dosen. Buka halaman rekap nilai untuk melihat hasil penilaian.');
+    }
+
     public function test_user_can_mark_their_own_notification_as_read(): void
     {
         $user = User::factory()->create();

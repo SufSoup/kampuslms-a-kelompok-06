@@ -175,6 +175,7 @@ class NotificationEngineTest extends TestCase
         $this->assertNotNull($notification);
 
         $payload = $notification->data;
+        $grade = Grade::where('submission_id', $submission->id)->firstOrFail();
 
         $this->assertArrayNotHasKey('score', $payload, 'Payload notifikasi tidak boleh memuat score.');
         $this->assertArrayNotHasKey('feedback', $payload, 'Payload notifikasi tidak boleh memuat feedback.');
@@ -182,7 +183,12 @@ class NotificationEngineTest extends TestCase
         $this->assertSame($submission->id, $payload['submission_id']);
         $this->assertSame('Tugas Sanitasi Notifikasi', $payload['assignment_title']);
         $this->assertSame($course->name, $payload['course_name']);
+        $this->assertSame(
+            'Tugas Anda sudah dinilai oleh dosen. Buka halaman rekap nilai untuk melihat hasil penilaian.',
+            $payload['message']
+        );
         $this->assertArrayHasKey('url', $payload);
+        $this->assertInstanceOf(ShouldQueue::class, new GradeReleasedNotification($grade));
     }
 
     public function test_events_can_be_faked_independently(): void
