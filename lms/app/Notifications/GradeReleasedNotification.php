@@ -30,11 +30,11 @@ class GradeReleasedNotification extends Notification implements ShouldQueue
         $url = Route::has('mahasiswa.assignments.show') && $assignment
             ? route('mahasiswa.assignments.show', $assignment)
             : (Route::has('assignments.show') && $assignment ? route('assignments.show', $assignment) : url("/mahasiswa/assignments/{$assignmentId}"));
-
         return [
             'submission_id'    => $this->grade->submission_id,
             'assignment_title' => $assignment?->title,
             'course_name'      => $assignment?->course?->name,
+            'message'          => 'Tugas Anda sudah dinilai oleh dosen. Buka halaman rekap nilai untuk melihat hasil penilaian.',
             'url'              => $url,
         ];
     }
