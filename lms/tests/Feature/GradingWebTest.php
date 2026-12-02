@@ -319,4 +319,16 @@ class GradingWebTest extends TestCase
             ->assertDontSee('Feedback rahasia orang lain.')
             ->assertDontSee('12.00');
     }
+
+    public function test_course_grade_report_shows_empty_state_when_course_has_no_submissions(): void
+    {
+        $emptyCourse = Course::factory()->create([
+            'lecturer_id' => $this->lecturer->id,
+        ]);
+
+        $this->actingAs($this->lecturer)
+            ->get(route('dosen.courses.grades.index', $emptyCourse))
+            ->assertOk()
+            ->assertSee('Belum ada submission pada mata kuliah ini.');
+    }
 }
