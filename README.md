@@ -1,93 +1,104 @@
-# KampusLMS - Kelompok 06 (Kelas A)
+# KampusLMS — Kelompok 06 (Kelas A)
 
-Proyek ini adalah implementasi tugas Modul 1 (Mengenal Laravel 12) untuk pengembangan purwarupa Sistem Informasi Manajemen Pembelajaran (KampusLMS).
+KampusLMS adalah aplikasi Learning Management System untuk mendukung pengelolaan mata kuliah dan aktivitas belajar admin, dosen, dan mahasiswa.
 
-## Deployment Produksi (Milestone M4 / Tugas 4)
+- **Aplikasi produksi:** [KampusLMS di Railway](https://kampuslms-a-kelompok-06-production.up.railway.app)
+- **Status dan panduan operasional:** [Dokumentasi deployment](docs/deployment.md)
 
-- **Aplikasi Live:** [https://kampuslms-a-kelompok-06-production.up.railway.app](https://kampuslms-a-kelompok-06-production.up.railway.app)
-- **Status:** Live di domain publik dengan sertifikat HTTPS aktif
-- **Dokumentasi Lengkap:** Panduan deployment dari nol, spesifikasi server, mitigasi masalah, dan akun demo produksi dicatat di [`docs/deployment.md`](docs/deployment.md)
+## Fitur
 
-## Daftar Anggota
+- Pengelolaan pengguna, mata kuliah, dan pendaftaran mahasiswa.
+- Pengelolaan materi pembelajaran, termasuk penyimpanan file privat.
+- Pembuatan tugas, pengumpulan berkas, pemantauan, penilaian, dan rekap nilai.
+- Dashboard per peran dan notifikasi berbasis database queue.
+- REST API terautentikasi di `/api/v1`.
+- **Fitur diferensiasi 17:** kurasi sumber belajar dan penanda baca per mahasiswa dengan pembatasan akses.
 
-| Nama Lengkap | NIM | Peran Utama & Fokus Kontribusi |
-| :--- | :--- | :--- |
-| Muhammad Ikhsyan | 10241049 | Fitur Diferensiasi (Fitur 17: Kurasi Sumber Belajar & Penanda Baca), Auth & Route Peran, Strict Lazy Loading & Optimasi Rekap Nilai, Docker & Deployment Produksi |
-| Muhammad Farraz Kanz | 10241047 | Validasi Form Request, Pengelolaan Berkas Privat & Anti-IDOR Unduhan, Index Database Performa, Security Audit Produksi & Redesain UI |
-| Muhammad Syahid Ridho | 10241051 | Model & Migrasi Inti LMS, Otorisasi IDOR Assignment & Submission, Modul Penilaian Berbasis Web, Dashboard Caching & Invalidasi Otomatis |
-| Muhammad Yusuf Pratama | 10241053 | Pengelolaan Course Enrollment, Seeder Akun Demo, Keandalan Queue Worker Notifikasi, Standardisasi Pagination & Laporan Benchmark |
+## Anggota dan kontribusi
 
-## Cara Instalasi
+| Nama | NIM | Fokus kontribusi | Commit author |
+|---|---:|---|---:|
+| Muhammad Ikhsyan | 10241049 | Fitur 17, autentikasi dan route peran, optimasi rekap nilai, Docker dan deployment | 69 |
+| Muhammad Farraz Kanz | 10241047 | Validasi, file privat dan anti-IDOR, indeks performa, audit keamanan dan UI | 56 |
+| Muhammad Syahid Ridho | 10241051 | Model dan migrasi inti, otorisasi assignment/submission, grading web, dashboard caching | 52 |
+| Muhammad Yusuf Pratama | 10241053 | Course enrollment, akun demo, queue notifikasi, pagination dan benchmark | 33 |
 
-Ikuti langkah-langkah di bawah ini untuk menjalankan proyek secara lokal:
+Angka commit dihitung dari `git shortlog -sne HEAD` pada baseline `1ca0086`, dikelompokkan berdasarkan email author ke anggota yang bersangkutan (termasuk alias author dan merge commit). Riwayat yang lebih baru dapat mengubah angka tersebut.
 
-1. **Clone repositori**
-   ```bash
-   git clone https://github.com/SufSoup/kampuslms-a-kelompok-06.git
-   cd kampuslms-a-kelompok-06
-   cd lms
-   ```
+## Teknologi
 
-2. **Install dependensi lokal** (PHP 8.4.1 atau lebih baru dalam seri 8.4, Composer, dan Node.js 20 diperlukan)
-   ```bash
-   composer install
-   npm ci
-   npm run build
-   ```
-   Laravel Debugbar dipasang sebagai dependensi development untuk profiling lokal. Jangan aktifkan atau pasang paket development di produksi.
+- Laravel 12 dan PHP 8.4.1 atau lebih baru dalam seri 8.4.
+- Blade, CSS, Vite, dan Tailwind CSS 4.
+- MySQL 8 untuk CI/produksi; konfigurasi lokal bawaan menggunakan SQLite.
+- Laravel Sanctum untuk autentikasi API.
+- Database queue untuk pekerjaan asinkron seperti notifikasi.
+- Docker, Apache, dan Railway untuk deployment.
 
-3. **Siapkan pengaturan environment**
-   ```bash
-   cp .env.example .env
-   ```
+## Instalasi lokal (PowerShell)
 
-4. **Generate Application Key**
-   ```bash
-   php artisan key:generate
-   ```
+Persyaratan: PHP 8.4.1+, Composer 2, dan Node.js 20.
 
-5. **Jalankan local server**
-   ```bash
-   php artisan serve
-   ```
-   Aplikasi dapat diakses melalui browser pada alamat `http://127.0.0.1:8000`.
+Dari root repository:
 
-### Queue Worker dan Job Gagal
+```powershell
+Set-Location lms
+composer install
+npm ci
+npm run build
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+if (-not (Test-Path database\database.sqlite)) {
+    New-Item -ItemType File -Path database\database.sqlite | Out-Null
+}
+php artisan key:generate
+php artisan migrate:fresh --seed
+```
 
-Notifikasi tugas baru dan nilai diproses melalui queue database. Jalankan
-worker pada terminal terpisah setelah server aktif:
+`.env.example` menggunakan SQLite dan menyediakan kata sandi demo lokal bawaan. Ubah nilai `DEMO_*_PASSWORD` di `.env` bila perlu; jangan gunakan nilai lokal tersebut sebagai kredensial produksi.
 
-```bash
+Akun lokal utama setelah seeding:
+
+| Peran | Email | Kata sandi bawaan lokal |
+|---|---|---|
+| Admin | `admin@kampuslms.test` | `password` |
+| Dosen | `dosen@kampuslms.test` | `password` |
+| Mahasiswa | `mahasiswa@kampuslms.test` | `password` |
+
+Jalankan server dan worker pada terminal terpisah, keduanya dari direktori `lms/`:
+
+```powershell
+php artisan serve
+```
+
+```powershell
 php artisan queue:work
 ```
 
-Tanpa worker, job tetap berada di tabel `jobs` dan notifikasi belum terkirim.
-Untuk memantau atau mencoba kembali job gagal:
+Worker diperlukan untuk memproses pekerjaan notifikasi yang menggunakan database queue. Untuk menghentikannya, tekan `Ctrl+C`.
 
-```bash
-php artisan queue:failed
-php artisan queue:retry all
+## Pengujian
+
+Dari direktori `lms/`:
+
+```powershell
+php artisan test
 ```
 
-### 2. Pengujian Otorisasi & Anti-IDOR Otomatis
-Jalankan server terlebih dahulu (`php artisan serve`) dari direktori `lms/`. Pada terminal terpisah, siapkan lima environment variables `AUTHZ_ADMIN_PASSWORD`, `AUTHZ_LECTURER_PASSWORD`, `AUTHZ_LECTURER_2_PASSWORD`, `AUTHZ_STUDENT_PASSWORD`, dan `AUTHZ_IDOR_STUDENT_PASSWORD` menggunakan kredensial akun lokal, lalu dari direktori root repositori jalankan:
-```bash
-APP_URL=http://127.0.0.1:8000 ./scripts/test-authz.sh
-```
-Skrip ini menguji:
-- **RBAC:** Penolakan akses lintas peran (Dosen/Mahasiswa ke rute Admin).
-- **Anti-IDOR Antar-Objek:** Dosen A ditolak dari MK Dosen B, Mahasiswa ditolak dari MK yang tidak di-enroll, dan isolasi materi.
+Workflow GitHub Actions juga menjalankan build aset, migrasi MySQL, dan test suite. Status workflow terbaru perlu diperiksa di GitHub; keberadaan workflow saja tidak membuktikan run terakhir berhasil.
 
-## Menjalankan Queue Worker
+## Deployment
 
-Proyek menggunakan queue database: `.env.example` mengatur `QUEUE_CONNECTION=database`, dan `config/queue.php` memakai tabel `jobs` untuk koneksi tersebut. Pastikan migrasi database proyek sudah dijalankan agar tabel antrean tersedia.
+Aplikasi dibangun dengan Docker multi-stage dan dijalankan di Railway. Konfigurasi produksi, environment variables, penyimpanan file, queue worker, serta hasil verifikasi tersedia di [docs/deployment.md](docs/deployment.md). Jangan menaruh `APP_KEY`, password, token, atau kredensial produksi dalam repository.
 
-Saat pengembangan lokal, buka terminal terpisah dari direktori `lms/`, lalu jalankan:
+## Dokumentasi
 
-```bash
-php artisan queue:work
-```
-
-Worker perlu tetap berjalan selama pengembangan agar queued jobs diproses. Jika worker tidak aktif, job dapat menumpuk di tabel `jobs`; notifikasi atau pekerjaan asinkron lain mungkin belum muncul meskipun aksi web berhasil dan tidak menampilkan error. Untuk menghentikan worker dengan aman, tekan `Ctrl+C` pada terminal worker.
-Job gagal disimpan di `failed_jobs`, sedangkan batch queue menggunakan
-`job_batches`. Ketiga tabel tersebut sudah dibuat oleh migrasi queue bawaan.
+| Dokumen | Isi |
+|---|---|
+| [docs/api.md](docs/api.md) | Kontrak REST API |
+| [docs/keamanan.md](docs/keamanan.md) | Pertahanan akses dan matriks IDOR |
+| [docs/performa.md](docs/performa.md) | Pengukuran dan keputusan optimasi |
+| [docs/deployment.md](docs/deployment.md) | Deployment dan operasional |
+| [docs/debugging.md](docs/debugging.md) | Temuan bug dan pengujian regresi |
+| [docs/integrasi.md](docs/integrasi.md) | Pemeriksaan integrasi dan hasil test |
+| [docs/laporan-proyek.md](docs/laporan-proyek.md) | Laporan proyek akhir |

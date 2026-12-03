@@ -12,12 +12,14 @@ Pengujian dilakukan menggunakan perintah:
 
 `php artisan test`
 
-Hasil pengujian terakhir setelah penggabungan PR Ikhsan dan Farraz:
+Hasil pengujian lokal pada 3 Desember 2026 setelah sinkronisasi ke commit `1ca0086`:
 
-- Total test berhasil: 221.
-- Total assertions: 919.
+- Total test berhasil: 223.
+- Total assertions: 932.
 - Test gagal: 0.
-- Durasi pengujian: 54,11 detik.
+- Durasi pengujian: 137,42 detik.
+
+Run tersebut menggunakan SQLite in-memory dan mencakup `ManualPerformanceBenchmarkTest.php` yang belum dilacak Git pada workspace saat test berjalan. Hasil ini adalah bukti lokal pada worktree tersebut, bukan hasil CI GitHub Actions atau hasil pengujian terhadap commit bersih. Status CI terbaru belum diverifikasi.
 
 Pengujian mencakup beberapa bagian, antara lain:
 
@@ -220,7 +222,7 @@ Temuan tersebut dicatat sebagai hasil pengujian dan bahan evaluasi. Pengujian in
 
 ## 10. Kesimpulan
 
-Berdasarkan pengujian otomatis lokal terakhir, aplikasi KampusLMS berhasil menjalankan 221 test dengan 919 assertions tanpa kegagalan.
+Berdasarkan pengujian otomatis lokal pada worktree tanggal 3 Desember 2026, aplikasi KampusLMS menjalankan 223 test dengan 932 assertions tanpa kegagalan. Run ini mencakup satu test benchmark lokal yang belum dilacak Git; hasilnya tidak dinyatakan sebagai status CI.
 
 Pengujian integrasi pada server produksi Railway juga telah dilakukan terhadap alur pembuatan mata kuliah, pengunggahan materi, pembuatan tugas, notifikasi tugas, pengumpulan tepat waktu dan terlambat, pemantauan submission, penilaian, notifikasi nilai, rekap nilai, serta statistik dashboard Admin.
 
