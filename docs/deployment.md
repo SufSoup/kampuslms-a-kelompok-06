@@ -187,7 +187,9 @@ php artisan migrate --force
 
 Perintah tersebut dijalankan otomatis saat container mulai berjalan.
 
-Proses startup tidak menjalankan `db:seed` secara otomatis. Seeding dilakukan secara manual oleh pengelola ketika diperlukan dan setelah database siap digunakan.
+Proses startup tidak menjalankan `db:seed` secara otomatis. Seeding hanya dilakukan secara manual oleh pengelola setelah database siap digunakan.
+
+**Peringatan seeding produksi:** `DatabaseSeeder` memakai factory yang memanggil `fake()`, sementara `fakerphp/faker` tercatat di `require-dev` pada `lms/composer.json`. Docker memasang dependency dengan `composer install --no-dev`, sehingga seeding penuh pada image produksi berisiko gagal karena Faker tidak tersedia. Jangan jalankan `php artisan migrate:fresh --seed` di produksi. `DemoAccountSeeder` sendiri tidak memakai Faker, tetapi password akun wajib disediakan melalui environment variable `DEMO_*_PASSWORD`. Uji ulang proses seeding pada image produksi yang bersih sebelum mendokumentasikan seeding penuh sebagai prosedur yang didukung.
 
 Pengujian CI menggunakan MySQL 8.0 dengan database `kampuslms_test`.
 
@@ -477,15 +479,16 @@ cd lms
 php artisan test
 ```
 
-Hasil pengujian terakhir:
+Hasil pengujian lokal pada 3 Desember 2026, setelah sinkronisasi ke commit `1ca0086`:
 
 ```text
-202 passed
-803 assertions
+223 passed
+932 assertions
 0 failed
+Duration: 137.42s
 ```
 
-Pengujian mencakup fitur aplikasi, autentikasi, authorization, API, pengumpulan tugas, penilaian, notifikasi, serta keamanan file.
+Run ini memakai konfigurasi PHPUnit SQLite in-memory dan mencakup file `ManualPerformanceBenchmarkTest.php` yang belum dilacak Git pada workspace saat pengujian. Karena itu, angka tersebut adalah hasil worktree lokal, bukan hasil run atas commit bersih atau GitHub Actions. Pengujian mencakup fitur aplikasi, autentikasi, authorization, API, pengumpulan tugas, penilaian, notifikasi, serta keamanan file.
 
 Hasil tersebut merupakan hasil pengujian lokal, bukan hasil CI GitHub Actions atau pengujian produksi.
 
@@ -528,7 +531,7 @@ Hasil, waktu pelaksanaan, dan pemulihan setiap eksperimen harus dicatat berdasar
 | API production test | 4/4 PASS |
 | Authorization production test | Skenario yang dijalankan PASS, satu SKIP |
 | Private submission access | Guest ditolak |
-| Automated test lokal | 202 passed, 803 assertions |
+| Automated test lokal | 223 passed, 932 assertions pada worktree lokal; satu test belum dilacak Git ikut dijalankan |
 | GitHub Actions CI | Workflow tersedia |
 | Queue worker Railway | Belum dikonfirmasi |
 | Railway Volume | Belum dikonfirmasi |

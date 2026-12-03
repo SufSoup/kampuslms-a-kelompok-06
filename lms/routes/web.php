@@ -177,17 +177,4 @@ Route::middleware('auth')->group(function () {
 
     // Toggle Penanda Baca (Mahasiswa) — Anti IDOR (mengikat ke auth()->id())
     Route::post('/resources/{resource}/toggle-read', [LearningResourceController::class, 'toggleRead'])->name('learning-resources.toggle-read');
-
-    /*
-    |----------------------------------------------------------------------
-    | Grup Admin + Dosen (shared) — bisa diakses keduanya
-    |----------------------------------------------------------------------
-    */
-    Route::middleware('role:admin,dosen')
-        ->name('shared.')
-        ->group(function () {
-            // Placeholder untuk route yang diakses admin maupun dosen
-            // Contoh: laporan, notifikasi, dll.
-        });
-
 });

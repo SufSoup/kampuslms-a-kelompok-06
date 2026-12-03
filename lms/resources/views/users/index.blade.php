@@ -18,7 +18,7 @@
             value="{{ request('q') }}"
         >
         <select name="role" class="input">
-            <option value="">Semua Role</option>
+            <option value="">Semua Peran</option>
             @foreach (['admin', 'dosen', 'mahasiswa'] as $role)
                 <option value="{{ $role }}" @selected(request('role') === $role)>
                     {{ ucfirst($role) }}
@@ -46,7 +46,7 @@
                         <tr>
                             <th>Nama</th>
                             <th>Email</th>
-                            <th>Role</th>
+                            <th>Peran</th>
                             <th>NIM/NIP</th>
                             <th>Aksi</th>
                         </tr>

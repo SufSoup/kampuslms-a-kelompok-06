@@ -9,7 +9,6 @@ class UpdateCourseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // TODO: Implementasi Policy pada minggu 7.
         return true;
     }
 

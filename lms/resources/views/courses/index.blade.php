@@ -1,4 +1,12 @@
 <x-layout title="Daftar Mata Kuliah — KampusLMS">
+    @php
+        $courseStatusLabels = [
+            'draft' => 'Draf',
+            'active' => 'Aktif',
+            'archived' => 'Diarsipkan',
+        ];
+    @endphp
+
     <div class="page-header page-header-row">
         <div>
             <h1 class="page-title">Daftar Mata Kuliah</h1>
@@ -25,7 +33,7 @@
             <option value="">Semua Status</option>
             @foreach (['draft', 'active', 'archived'] as $status)
                 <option value="{{ $status }}" @selected(request('status') === $status)>
-                    {{ ucfirst($status) }}
+                    {{ $courseStatusLabels[$status] }}
                 </option>
             @endforeach
         </select>
@@ -68,7 +76,7 @@
                                 <td class="cell-muted">{{ $course->sks }}</td>
                                 <td>
                                     <span class="badge badge-{{ $course->status === 'active' ? 'success' : ($course->status === 'draft' ? 'warning' : 'neutral') }}">
-                                        {{ ucfirst($course->status) }}
+                                        {{ $courseStatusLabels[$course->status] }}
                                     </span>
                                 </td>
                                 <td class="cell-muted">{{ $course->lecturer?->name ?? 'Dosen tidak tersedia' }}</td>

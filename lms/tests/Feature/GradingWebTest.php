@@ -156,6 +156,30 @@ class GradingWebTest extends TestCase
         ]);
     }
 
+    public function test_lecturer_from_another_course_cannot_update_an_existing_grade(): void
+    {
+        $otherLecturer = User::factory()->dosen()->create();
+        $grade = Grade::factory()->create([
+            'submission_id' => $this->submission->id,
+            'graded_by' => $this->lecturer->id,
+            'score' => 65,
+            'feedback' => 'Feedback awal.',
+        ]);
+
+        $this->actingAs($otherLecturer)
+            ->post(route('dosen.submissions.grade.store', $this->submission), [
+                'score' => 40,
+                'feedback' => 'Feedback tidak berwenang.',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('grades', [
+            'id' => $grade->id,
+            'score' => 65,
+            'feedback' => 'Feedback awal.',
+        ]);
+    }
+
     public function test_student_can_see_their_own_grade_and_feedback_on_assignment_detail(): void
     {
         Grade::factory()->create([
@@ -294,5 +318,17 @@ class GradingWebTest extends TestCase
             ->assertSee($ownGrade->feedback)
             ->assertDontSee('Feedback rahasia orang lain.')
             ->assertDontSee('12.00');
+    }
+
+    public function test_course_grade_report_shows_empty_state_when_course_has_no_submissions(): void
+    {
+        $emptyCourse = Course::factory()->create([
+            'lecturer_id' => $this->lecturer->id,
+        ]);
+
+        $this->actingAs($this->lecturer)
+            ->get(route('dosen.courses.grades.index', $emptyCourse))
+            ->assertOk()
+            ->assertSee('Belum ada submission pada mata kuliah ini.');
     }
 }
