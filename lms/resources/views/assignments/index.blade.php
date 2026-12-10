@@ -3,7 +3,9 @@
         <div>
             <h1 class="page-title">Daftar Tugas</h1>
             <p class="page-desc">
-                @if (auth()->user()->role === 'dosen')
+                @if (auth()->user()->role === 'admin')
+                    Kelola seluruh tugas pada semua mata kuliah.
+                @elseif (auth()->user()->role === 'dosen')
                     Kelola tugas pada mata kuliah yang Anda ampu.
                 @else
                     Semua tugas dari mata kuliah yang Anda ikuti.
@@ -19,6 +21,10 @@
                     </a>
                 @endforeach
             </div>
+        @elseif (auth()->user()->role === 'admin')
+            <a href="{{ route('admin.assignments.create') }}" class="btn btn-primary">
+                <x-icon name="plus" class="icon-sm" /> Tambah Tugas
+            </a>
         @endif
     </div>
 
@@ -49,7 +55,15 @@
                     <tbody>
                         @foreach ($assignments as $assignment)
                             <tr>
-                                <td class="cell-strong">{{ $assignment->title }}</td>
+                                <td class="cell-strong">
+                                    @if (auth()->user()->role === 'dosen')
+                                        <a class="link-table" href="{{ route('dosen.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                    @elseif (auth()->user()->role === 'admin')
+                                        <a class="link-table" href="{{ route('admin.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                    @else
+                                        <a class="link-table" href="{{ route('mahasiswa.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                    @endif
+                                </td>
                                 <td class="cell-muted">{{ $assignment->course->name }}</td>
                                 <td class="cell-muted">{{ $assignment->due_at->format('d M Y H:i') }}</td>
                                 <td>
@@ -61,6 +75,8 @@
                                     <div class="cell-actions">
                                         @if (auth()->user()->role === 'dosen')
                                             <a href="{{ route('dosen.assignments.show', $assignment) }}" class="btn btn-secondary btn-sm">Detail</a>
+                                        @elseif (auth()->user()->role === 'admin')
+                                            <a href="{{ route('admin.assignments.show', $assignment) }}" class="btn btn-secondary btn-sm">Detail</a>
                                         @else
                                             <a href="{{ route('mahasiswa.assignments.show', $assignment) }}" class="btn btn-secondary btn-sm">Detail</a>
                                         @endif

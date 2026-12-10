@@ -28,12 +28,22 @@
                         $message = $payload['message'] ?? null;
                         $courseName = $payload['course_name'] ?? null;
                         $dueAt = $payload['due_at'] ?? null;
+                        $submittedAt = $payload['submitted_at'] ?? null;
+                        $url = $payload['url'] ?? null;
                         $formattedDueAt = null;
                         if (is_string($dueAt) && trim($dueAt) !== '') {
                             try {
                                 $formattedDueAt = \Carbon\Carbon::parse($dueAt)->timezone(config('app.timezone'))->format('d M Y H:i');
                             } catch (\Throwable) {
                                 $formattedDueAt = $dueAt;
+                            }
+                        }
+                        $formattedSubmittedAt = null;
+                        if (is_string($submittedAt) && trim($submittedAt) !== '') {
+                            try {
+                                $formattedSubmittedAt = \Carbon\Carbon::parse($submittedAt)->timezone(config('app.timezone'))->format('d M Y H:i');
+                            } catch (\Throwable) {
+                                $formattedSubmittedAt = $submittedAt;
                             }
                         }
                     @endphp
@@ -49,7 +59,13 @@
                             </div>
 
                             <h2 class="item-title">
-                                {{ is_string($title) && trim($title) !== '' ? $title : 'Notifikasi baru' }}
+                                @if (is_string($url) && trim($url) !== '')
+                                    <a href="{{ route('notifications.open', ['id' => $notification->id]) }}">
+                                        {{ is_string($title) && trim($title) !== '' ? $title : 'Notifikasi baru' }}
+                                    </a>
+                                @else
+                                    {{ is_string($title) && trim($title) !== '' ? $title : 'Notifikasi baru' }}
+                                @endif
                             </h2>
 
                             @if (is_string($message) && trim($message) !== '')
@@ -62,6 +78,9 @@
                                 @endif
                                 @if ($formattedDueAt !== null)
                                     <span><x-icon name="clock" class="icon-sm" /> Batas waktu: {{ $formattedDueAt }}</span>
+                                @endif
+                                @if ($formattedSubmittedAt !== null)
+                                    <span><x-icon name="upload" class="icon-sm" /> Dikumpulkan: {{ $formattedSubmittedAt }}</span>
                                 @endif
                             </div>
 

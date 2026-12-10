@@ -1,8 +1,9 @@
 <x-layout title="Detail Pengumpulan — KampusLMS">
     @php
-        $backRoute = auth()->user()->role === 'mahasiswa'
-            ? route('mahasiswa.assignments.show', $submission->assignment)
-            : route('dosen.assignments.show', $submission->assignment);
+        $routePrefix = auth()->user()->role === 'mahasiswa'
+            ? 'mahasiswa'
+            : (auth()->user()->role === 'admin' ? 'admin' : 'dosen');
+        $backRoute = route($routePrefix . '.assignments.show', $submission->assignment);
     @endphp
 
     <div class="breadcrumb">

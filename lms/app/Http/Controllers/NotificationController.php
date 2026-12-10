@@ -30,4 +30,25 @@ class NotificationController extends Controller
             ->route('notifications.index')
             ->with('success', 'Notifikasi berhasil ditandai sudah dibaca.');
     }
+
+    public function open(string $id): RedirectResponse
+    {
+        $notification = auth()->user()
+            ->notifications()
+            ->whereKey($id)
+            ->firstOrFail();
+
+        $notification->markAsRead();
+
+        $payload = is_array($notification->data) ? $notification->data : [];
+        $url = $payload['url'] ?? null;
+
+        if (is_string($url) && trim($url) !== '' && str_starts_with($url, url('/'))) {
+            return redirect()->to($url);
+        }
+
+        return redirect()
+            ->route('notifications.index')
+            ->with('success', 'Notifikasi berhasil ditandai sudah dibaca.');
+    }
 }

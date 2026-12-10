@@ -78,6 +78,124 @@
         </section>
     @endcan
 
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Tugas</h2>
+                <p class="section-desc">
+                    {{ $course->assignments->count() }} tugas tersedia untuk mata kuliah ini.
+                </p>
+            </div>
+            @if (auth()->user()->role === 'dosen' && $course->lecturer_id === auth()->id())
+                <a href="{{ route('dosen.courses.assignments.create', $course) }}" class="btn btn-primary btn-sm">
+                    <x-icon name="plus" class="icon-sm" /> Tambah Tugas
+                </a>
+            @elseif (auth()->user()->role === 'admin')
+                <a href="{{ route('admin.assignments.create', ['course_id' => $course->id]) }}" class="btn btn-primary btn-sm">
+                    <x-icon name="plus" class="icon-sm" /> Tambah Tugas
+                </a>
+            @endif
+        </div>
+
+        @if ($course->assignments->isEmpty())
+            <div class="empty-state">
+                <x-icon name="clipboard" class="icon" />
+                <span>
+                    @if (auth()->user()->role === 'mahasiswa')
+                        Belum ada tugas yang dipublikasikan untuk mata kuliah ini.
+                    @else
+                        Belum ada tugas pada mata kuliah ini.
+                    @endif
+                </span>
+            </div>
+        @else
+            <div class="item-list">
+                @foreach ($course->assignments as $assignment)
+                    @php
+                        $isOverdue = $assignment->due_at && now()->gt($assignment->due_at);
+                        $studentSubmission = auth()->user()->role === 'mahasiswa'
+                            ? $assignment->submissions->firstWhere('user_id', auth()->id())
+                            : null;
+                    @endphp
+
+                    <div class="item-card">
+                        <div class="item-main">
+                            <div class="item-eyebrow">
+                                <span class="badge badge-{{ $assignment->status === 'published' ? 'success' : 'warning' }}">
+                                    {{ $assignment->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
+                                </span>
+                                @if ($isOverdue)
+                                    <span class="badge badge-danger"><x-icon name="clock" class="icon-sm" /> Melewati tenggat</span>
+                                @endif
+                                <span class="badge badge-neutral">Nilai maks: {{ $assignment->max_score }}</span>
+                            </div>
+
+                            <h3 class="item-title">
+                                @if (auth()->user()->role === 'dosen')
+                                    <a href="{{ route('dosen.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                @elseif (auth()->user()->role === 'mahasiswa')
+                                    <a href="{{ route('mahasiswa.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                @elseif (auth()->user()->role === 'admin')
+                                    <a href="{{ route('admin.assignments.show', $assignment) }}">{{ $assignment->title }}</a>
+                                @else
+                                    {{ $assignment->title }}
+                                @endif
+                            </h3>
+
+                            <p class="item-desc">{{ Str::limit($assignment->instructions, 160) }}</p>
+
+                            <div class="item-meta">
+                                <span><x-icon name="clock" class="icon-sm" /> Tenggat {{ $assignment->due_at?->format('d M Y H:i') ?? '-' }}</span>
+                                <span><x-icon name="user" class="icon-sm" /> {{ $assignment->creator?->name ?? 'Dosen pengampu' }}</span>
+                                @if (auth()->user()->role === 'mahasiswa')
+                                    @if ($studentSubmission)
+                                        <span class="text-success"><x-icon name="check-circle" class="icon-sm" /> Sudah dikumpulkan</span>
+                                    @else
+                                        <span class="text-warning"><x-icon name="alert-circle" class="icon-sm" /> Belum dikumpulkan</span>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="item-actions">
+                            @if (auth()->user()->role === 'dosen')
+                                <a href="{{ route('dosen.assignments.submissions.index', $assignment) }}" class="btn btn-secondary btn-sm">
+                                    <x-icon name="users" class="icon-sm" /> Pengumpulan
+                                </a>
+                                @if ($course->lecturer_id === auth()->id())
+                                    <a href="{{ route('dosen.assignments.edit', $assignment) }}" class="btn btn-secondary btn-sm">
+                                        <x-icon name="edit" class="icon-sm" /> Edit
+                                    </a>
+                                    <form method="POST" action="{{ route('dosen.assignments.destroy', $assignment) }}" onsubmit="return confirm('Hapus tugas ini?');" style="margin: 0;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <x-icon name="trash" class="icon-sm" /> Hapus
+                                        </button>
+                                    </form>
+                                @endif
+                            @elseif (auth()->user()->role === 'admin')
+                                <a href="{{ route('admin.assignments.show', $assignment) }}" class="btn btn-secondary btn-sm">
+                                    <x-icon name="clipboard" class="icon-sm" /> Detail
+                                </a>
+                                <a href="{{ route('admin.assignments.submissions.index', $assignment) }}" class="btn btn-secondary btn-sm">
+                                    <x-icon name="users" class="icon-sm" /> Pengumpulan
+                                </a>
+                                <a href="{{ route('admin.assignments.edit', $assignment) }}" class="btn btn-secondary btn-sm">
+                                    <x-icon name="edit" class="icon-sm" /> Edit
+                                </a>
+                            @elseif (auth()->user()->role === 'mahasiswa')
+                                <a href="{{ route('mahasiswa.assignments.show', $assignment) }}" class="btn btn-secondary btn-sm">
+                                    <x-icon name="clipboard" class="icon-sm" /> Lihat Tugas
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
     <!-- ================================================================= -->
     <!-- FITUR 17: KURASI SUMBER BELAJAR TAMBAHAN & PENANDA BACA          -->
     <!-- ================================================================= -->
@@ -176,81 +294,9 @@
         @endif
     </section>
 
-    @if (auth()->user()->role === 'admin')
-        <section class="section">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">Mahasiswa Terdaftar</h2>
-                    <p class="section-desc">{{ $course->students->count() }} mahasiswa terdaftar pada mata kuliah ini.</p>
-                </div>
-            </div>
-
-            @if ($course->students->isEmpty())
-                <div class="empty-state">
-                    <x-icon name="users" class="icon" />
-                    <span>Belum ada mahasiswa yang terdaftar.</span>
-                </div>
-            @else
-                <div class="table-card">
-                    <div class="table-wrap">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Nama</th>
-                                    <th>Email</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($course->students as $student)
-                                    <tr>
-                                        <td class="cell-strong">{{ $student->name }}</td>
-                                        <td class="cell-muted">{{ $student->email }}</td>
-                                        <td>
-                                            <form method="POST" action="{{ route('admin.courses.enrollments.destroy', [$course, $student]) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pendaftaran mahasiswa ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm">
-                                                    <x-icon name="trash" class="icon-sm" /> Hapus Pendaftaran
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
-
-            @if ($availableStudents->isNotEmpty())
-                <div class="card" style="margin-top: 20px;">
-                    <form method="POST" action="{{ route('admin.courses.enrollments.store', $course) }}" class="form">
-                        @csrf
-                        <div class="field">
-                            <label for="student_id">Daftarkan mahasiswa</label>
-                            <select id="student_id" name="student_id" class="input {{ $errors->has('student_id') ? 'is-invalid' : '' }}" required>
-                                <option value="">Pilih mahasiswa</option>
-                                @foreach ($availableStudents as $student)
-                                    <option value="{{ $student->id }}" @selected(old('student_id') == $student->id)>
-                                        {{ $student->name }} ({{ $student->email }})
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('student_id')
-                                <p class="field-error" role="alert">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">
-                                <x-icon name="plus" class="icon-sm" /> Daftarkan
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            @endif
-        </section>
-    @endif
+    @can('manageEnrollments', $course)
+        @include('courses._students')
+    @endcan
 
     @can('update', $course)
         <div class="form-actions">

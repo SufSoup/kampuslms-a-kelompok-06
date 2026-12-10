@@ -46,6 +46,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->group(function () {
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -76,6 +77,17 @@ Route::middleware('auth')->group(function () {
                 ->shallow();
             Route::get('materials/{material}/download', [MaterialController::class, 'download'])
                 ->name('materials.download');
+
+            // Manajemen tugas lintas mata kuliah (khusus admin)
+            Route::resource('assignments', AssignmentController::class);
+            Route::get('assignments/{assignment}/submissions', [SubmissionController::class, 'index'])
+                ->name('assignments.submissions.index');
+            Route::get('submissions/{submission}', [SubmissionController::class, 'show'])
+                ->name('submissions.show');
+            Route::get('submissions/{submission}/grade', [SubmissionController::class, 'editGrade'])
+                ->name('submissions.grade.edit');
+            Route::post('submissions/{submission}/grade', [SubmissionController::class, 'storeGrade'])
+                ->name('submissions.grade.store');
         });
 
     /*
@@ -93,6 +105,12 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/courses/{course}', [CourseController::class, 'show'])
                 ->name('courses.show');
+
+            // Dosen dapat mengelola pendaftaran mahasiswa pada mata kuliah yang diampu
+            Route::post('/courses/{course}/enrollments', [CourseEnrollmentController::class, 'store'])
+                ->name('courses.enrollments.store');
+            Route::delete('/courses/{course}/enrollments/{student}', [CourseEnrollmentController::class, 'destroy'])
+                ->name('courses.enrollments.destroy');
 
             Route::get('/courses/{course}/grades', [SubmissionController::class, 'courseGrades'])
                 ->name('courses.grades.index');

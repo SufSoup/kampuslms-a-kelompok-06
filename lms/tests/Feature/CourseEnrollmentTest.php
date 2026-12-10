@@ -74,7 +74,7 @@ class CourseEnrollmentTest extends TestCase
         $this->assertDatabaseCount('course_user', 1);
     }
 
-    public function test_only_admin_can_manage_enrollments(): void
+    public function test_lecturer_cannot_use_admin_enrollment_routes(): void
     {
         $lecturer = User::factory()->dosen()->create();
         $student = User::factory()->mahasiswa()->create();
@@ -105,6 +105,133 @@ class CourseEnrollmentTest extends TestCase
         $this->assertDatabaseMissing('course_user', [
             'course_id' => $course->id,
             'user_id' => $student->id,
+        ]);
+    }
+
+    public function test_lecturer_can_enroll_a_student_in_their_own_course(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+
+        $response = $this->actingAs($lecturer)->post(
+            route('dosen.courses.enrollments.store', $course),
+            ['student_id' => $student->id]
+        );
+
+        $response->assertRedirect(route('dosen.courses.show', $course));
+        $this->assertDatabaseHas('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+        ]);
+    }
+
+    public function test_lecturer_course_detail_lists_enrolled_and_available_students(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $enrolledStudent = User::factory()->mahasiswa()->create(['name' => 'Mahasiswa Kelas Dosen']);
+        $availableStudent = User::factory()->mahasiswa()->create(['name' => 'Mahasiswa Belum Didaftarkan']);
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($enrolledStudent->id, ['enrolled_at' => now()]);
+
+        $response = $this->actingAs($lecturer)->get(route('dosen.courses.show', $course));
+
+        $response->assertOk()
+            ->assertSee('Mahasiswa Terdaftar')
+            ->assertSee($enrolledStudent->email)
+            ->assertSee('Mahasiswa Belum Didaftarkan')
+            ->assertSee('Daftarkan mahasiswa')
+            ->assertViewHas(
+                'availableStudents',
+                fn ($students) => $students->contains('id', $availableStudent->id)
+                    && ! $students->contains('id', $enrolledStudent->id)
+            );
+    }
+
+    public function test_lecturer_cannot_enroll_a_student_in_another_lecturers_course(): void
+    {
+        $owner = User::factory()->dosen()->create();
+        $otherLecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $owner->id]);
+
+        $this->actingAs($otherLecturer)
+            ->post(route('dosen.courses.enrollments.store', $course), ['student_id' => $student->id])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+        ]);
+    }
+
+    public function test_lecturer_cannot_enroll_duplicate_or_non_student_users(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $otherLecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $this->actingAs($lecturer)
+            ->post(route('dosen.courses.enrollments.store', $course), ['student_id' => $otherLecturer->id])
+            ->assertSessionHasErrors('student_id');
+
+        $this->post(route('dosen.courses.enrollments.store', $course), ['student_id' => $student->id])
+            ->assertSessionHasErrors('student_id');
+
+        $this->assertDatabaseCount('course_user', 1);
+    }
+
+    public function test_lecturer_can_remove_a_student_from_their_own_course(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $response = $this->actingAs($lecturer)->delete(
+            route('dosen.courses.enrollments.destroy', [$course, $student])
+        );
+
+        $response->assertRedirect(route('dosen.courses.show', $course));
+        $this->assertDatabaseMissing('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+        ]);
+    }
+
+    public function test_lecturer_cannot_remove_a_student_from_another_lecturers_course(): void
+    {
+        $owner = User::factory()->dosen()->create();
+        $otherLecturer = User::factory()->dosen()->create();
+        $student = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $owner->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $this->actingAs($otherLecturer)
+            ->delete(route('dosen.courses.enrollments.destroy', [$course, $student]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+        ]);
+    }
+
+    public function test_student_cannot_use_lecturer_enrollment_routes(): void
+    {
+        $student = User::factory()->mahasiswa()->create();
+        $otherStudent = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create();
+
+        $this->actingAs($student)
+            ->post(route('dosen.courses.enrollments.store', $course), ['student_id' => $otherStudent->id])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $otherStudent->id,
         ]);
     }
 }

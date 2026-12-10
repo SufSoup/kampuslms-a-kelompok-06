@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $formAction }}" class="form">
+<form method="POST" action="{{ $formAction }}" class="form form-grid">
     @csrf
 
     @if ($method !== 'POST')
@@ -64,7 +64,7 @@
         @enderror
     </div>
 
-    <div class="field">
+    <div class="field field-full">
         <label for="role">Role</label>
         <select id="role" name="role" class="input {{ $errors->has('role') ? 'is-invalid' : '' }}" required>
             @foreach (['admin', 'dosen', 'mahasiswa'] as $role)
@@ -81,9 +81,10 @@
         @enderror
     </div>
 
-    <div class="form-actions">
+    <div class="form-actions field-full">
         <button type="submit" class="btn btn-primary">
-            <x-icon name="check" class="icon-sm" /> Simpan
+            <x-icon name="check" class="icon-sm" /> {{ $submitLabel ?? 'Simpan' }}
         </button>
+        <a href="{{ $cancelUrl }}" class="btn btn-secondary">Batal</a>
     </div>
 </form>

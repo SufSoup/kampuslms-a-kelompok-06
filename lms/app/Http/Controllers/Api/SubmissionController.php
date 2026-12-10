@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Api;
 
 use App\Events\GradeGiven;
+use App\Events\SubmissionSubmitted;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\GradeSubmissionRequest;
+use App\Http\Requests\Api\StoreSubmissionRequest;
+use App\Http\Resources\GradeResource;
 use App\Http\Resources\SubmissionResource;
 use App\Models\Assignment;
-use App\Models\Submission;
 use App\Models\Grade;
+use App\Models\Submission;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use App\Http\Requests\Api\StoreSubmissionRequest;
-use App\Http\Requests\Api\GradeSubmissionRequest;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-
 
 class SubmissionController extends Controller
 {
@@ -62,7 +63,7 @@ class SubmissionController extends Controller
 
         $submittedAt = now();
 
-        $submission = new Submission();
+        $submission = new Submission;
 
         $submission->assignment_id = $assignment->id;
         $submission->user_id = $user->id;
@@ -76,12 +77,15 @@ class SubmissionController extends Controller
 
         $submission->save();
 
+        SubmissionSubmitted::dispatch($submission);
+
         $submission->load(['student', 'grade']);
 
         return (new SubmissionResource($submission))
             ->response()
             ->setStatusCode(201);
     }
+
     public function grade(
         GradeSubmissionRequest $request,
         Submission $submission
@@ -101,7 +105,7 @@ class SubmissionController extends Controller
         } else {
             Gate::authorize('create', [Grade::class, $submission]);
 
-            $grade = new Grade();
+            $grade = new Grade;
 
             $grade->submission_id = $submission->id;
             $grade->graded_by = $request->user()->id;
@@ -117,7 +121,7 @@ class SubmissionController extends Controller
 
         GradeGiven::dispatch($grade);
 
-        return (new \App\Http\Resources\GradeResource($grade))
+        return (new GradeResource($grade))
             ->response()
             ->setStatusCode($statusCode);
     }

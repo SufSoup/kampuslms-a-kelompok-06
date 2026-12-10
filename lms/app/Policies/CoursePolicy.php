@@ -43,4 +43,18 @@ class CoursePolicy
     {
         return $user->role === 'admin';
     }
+
+    /**
+     * Admin dan dosen pengampu boleh mengelola pendaftaran mahasiswa
+     * pada mata kuliah tersebut.
+     */
+    public function manageEnrollments(User $user, Course $course): bool
+    {
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        return $user->role === 'dosen'
+            && (int) $course->lecturer_id === (int) $user->id;
+    }
 }

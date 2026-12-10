@@ -33,8 +33,8 @@ class CourseController extends Controller
             ->with('lecturer')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('code', 'like', '%' . $request->q . '%');
+                    $q->where('name', 'like', '%'.$request->q.'%')
+                        ->orWhere('code', 'like', '%'.$request->q.'%');
                 });
             })
             ->when($request->filled('status'), function ($query) use ($request) {
@@ -77,7 +77,7 @@ class CourseController extends Controller
         $lecturerId = $validated['lecturer_id'];
         unset($validated['lecturer_id']);
 
-        $course = new Course();
+        $course = new Course;
         $course->fill($validated);
         $course->lecturer_id = $lecturerId;
         $course->save();
@@ -101,10 +101,26 @@ class CourseController extends Controller
                 }]);
             },
             'materials',
+            'assignments' => function ($query) use ($user) {
+                $query->with('creator')
+                    ->when(
+                        $user->role === 'mahasiswa',
+                        function (Builder $assignmentQuery) use ($user) {
+                            $assignmentQuery
+                                ->where('status', 'published')
+                                ->with([
+                                    'submissions' => fn ($submissionQuery) => $submissionQuery
+                                        ->where('user_id', $user->id),
+                                ]);
+                        }
+                    )
+                    ->orderBy('due_at');
+            },
         ]);
+
         $availableStudents = collect();
 
-        if ($user && $user->role === 'admin') {
+        if (Gate::allows('manageEnrollments', $course)) {
             $course->load([
                 'students' => fn ($query) => $query
                     ->where('role', 'mahasiswa')

@@ -1,9 +1,14 @@
 <x-layout title="Penilaian — {{ $submission->assignment->title }}">
-    <div class="breadcrumb">
-        <a href="{{ route('dosen.assignments.submissions.index', $submission->assignment) }}">
-            <x-icon name="arrow-left" class="icon-sm" /> Monitoring Pengumpulan
-        </a>
-    </div>
+    @php
+        $routePrefix = auth()->user()->role === 'admin' ? 'admin' : 'dosen';
+    @endphp
+
+    <div class="container-narrow" style="margin: 0 auto;">
+        <div class="breadcrumb">
+            <a href="{{ route($routePrefix . '.assignments.submissions.index', $submission->assignment) }}">
+                <x-icon name="arrow-left" class="icon-sm" /> Monitoring Pengumpulan
+            </a>
+        </div>
 
     <div class="page-header">
         <h1 class="page-title">Penilaian Tugas</h1>
@@ -46,41 +51,42 @@
         </div>
     @endif
 
-    <div class="card" style="max-width: 640px;">
-        <form method="POST" action="{{ route('dosen.submissions.grade.store', $submission) }}" class="form">
-            @csrf
-            <div class="field">
-                <label for="score">Nilai (0&ndash;{{ $submission->assignment->max_score }})</label>
-                <input
-                    type="number"
-                    id="score"
-                    name="score"
-                    class="input {{ $errors->has('score') ? 'is-invalid' : '' }}"
-                    value="{{ old('score', $submission->grade?->score) }}"
-                    min="0"
-                    max="{{ $submission->assignment->max_score }}"
-                    step="0.01"
-                    required
-                >
-                @error('score')
-                    <p class="field-error" role="alert">{{ $message }}</p>
-                @enderror
-            </div>
-            <div class="field">
-                <label for="feedback">Feedback dosen (opsional)</label>
-                <textarea id="feedback" name="feedback" rows="5" class="input {{ $errors->has('feedback') ? 'is-invalid' : '' }}">{{ old('feedback', $submission->grade?->feedback) }}</textarea>
-                @error('feedback')
-                    <p class="field-error" role="alert">{{ $message }}</p>
-                @enderror
-            </div>
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">
-                    <x-icon name="check" class="icon-sm" /> Simpan Nilai
-                </button>
-                <a href="{{ route('dosen.assignments.submissions.index', $submission->assignment) }}" class="btn btn-secondary">
-                    Kembali ke monitoring
-                </a>
-            </div>
-        </form>
+        <div class="card">
+            <form method="POST" action="{{ route($routePrefix . '.submissions.grade.store', $submission) }}" class="form">
+                @csrf
+                <div class="field">
+                    <label for="score">Nilai (0&ndash;{{ $submission->assignment->max_score }})</label>
+                    <input
+                        type="number"
+                        id="score"
+                        name="score"
+                        class="input {{ $errors->has('score') ? 'is-invalid' : '' }}"
+                        value="{{ old('score', $submission->grade?->score) }}"
+                        min="0"
+                        max="{{ $submission->assignment->max_score }}"
+                        step="0.01"
+                        required
+                    >
+                    @error('score')
+                        <p class="field-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="field">
+                    <label for="feedback">Feedback dosen (opsional)</label>
+                    <textarea id="feedback" name="feedback" rows="5" class="input {{ $errors->has('feedback') ? 'is-invalid' : '' }}">{{ old('feedback', $submission->grade?->feedback) }}</textarea>
+                    @error('feedback')
+                        <p class="field-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <x-icon name="check" class="icon-sm" /> Simpan Nilai
+                    </button>
+                    <a href="{{ route($routePrefix . '.assignments.submissions.index', $submission->assignment) }}" class="btn btn-secondary">
+                        Kembali ke monitoring
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
 </x-layout>

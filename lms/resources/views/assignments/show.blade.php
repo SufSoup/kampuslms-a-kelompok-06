@@ -1,8 +1,8 @@
-<x-layout title="{{ $assignment->title }} — KampusLMS">
+<x-layout title="{{ $assignment->title }} - KampusLMS">
     @php
-        $backRoute = auth()->user()->role === 'dosen'
-            ? route('dosen.assignments.index')
-            : route('mahasiswa.assignments.index');
+        $role = auth()->user()->role;
+        $routePrefix = $role === 'admin' ? 'admin' : ($role === 'dosen' ? 'dosen' : 'mahasiswa');
+        $backRoute = route($routePrefix . '.assignments.index');
         $isOverdue = $assignment->due_at && now()->gt($assignment->due_at);
     @endphp
 
@@ -15,10 +15,15 @@
     <div class="profile-card">
         <div class="profile-top">
             <div class="profile-chips">
-                <span class="badge badge-{{ $assignment->status === 'published' ? 'success' : 'warning' }}">{{ ucfirst($assignment->status) }}</span>
+                <span class="badge badge-{{ $assignment->status === 'published' ? 'success' : 'warning' }}">
+                    {{ $assignment->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
+                </span>
                 @if ($isOverdue)
                     <span class="badge badge-danger"><x-icon name="clock" class="icon-sm" /> Melewati tenggat</span>
                 @endif
+                <a href="{{ route($routePrefix . '.courses.show', $assignment->course) }}" class="chip">
+                    {{ $assignment->course->code }}
+                </a>
             </div>
             <span class="badge badge-neutral">Nilai maks: {{ $assignment->max_score }}</span>
         </div>
@@ -29,7 +34,11 @@
         <div class="detail-grid" style="margin-top: 18px;">
             <div class="detail-item">
                 <p class="detail-label">Dibuat Oleh</p>
-                <p class="detail-value">{{ $assignment->creator->name }}</p>
+                <p class="detail-value">{{ $assignment->creator?->name ?? 'Tidak tersedia' }}</p>
+            </div>
+            <div class="detail-item">
+                <p class="detail-label">Dibuat Pada</p>
+                <p class="detail-value">{{ $assignment->created_at?->format('d M Y H:i') ?? '-' }}</p>
             </div>
             <div class="detail-item">
                 <p class="detail-label">Batas Pengumpulan</p>
@@ -43,13 +52,26 @@
                 <p class="detail-label">Pengumpulan Terlambat</p>
                 <p class="detail-value">{{ $assignment->allow_late ? 'Diizinkan' : 'Tidak diizinkan' }}</p>
             </div>
+            <div class="detail-item">
+                <p class="detail-label">Status Publikasi</p>
+                <p class="detail-value">
+                    <span class="badge badge-{{ $assignment->status === 'published' ? 'success' : 'warning' }}">
+                        {{ $assignment->status === 'published' ? 'Dipublikasikan' : 'Draf' }}
+                    </span>
+                </p>
+            </div>
+            <div class="detail-item">
+                <p class="detail-label">Lampiran Tugas</p>
+                <p class="detail-value text-muted">Tidak ada lampiran berkas pada tugas ini.</p>
+            </div>
         </div>
     </div>
 
     <section class="section">
         <div class="section-header">
             <div>
-                <h2 class="section-title">Instruksi</h2>
+                <h2 class="section-title">Instruksi Tugas</h2>
+                <p class="section-desc">Baca instruksi dengan saksama sebelum mengerjakan atau mengelola tugas.</p>
             </div>
         </div>
         <div class="card">
@@ -57,7 +79,40 @@
         </div>
     </section>
 
-    @if (auth()->user()->role === 'mahasiswa')
+    @if ($submissionSummary !== null)
+        <section class="section">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Pengumpulan Mahasiswa</h2>
+                    <p class="section-desc">Ringkasan pengumpulan tugas pada mata kuliah ini.</p>
+                </div>
+                <a href="{{ route($routePrefix . '.assignments.submissions.index', $assignment) }}" class="btn btn-secondary btn-sm">
+                    <x-icon name="users" class="icon-sm" /> Lihat Monitoring
+                </a>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <p class="detail-label">Mahasiswa Terdaftar</p>
+                    <p class="detail-value">{{ $submissionSummary['registered'] }}</p>
+                </div>
+                <div class="detail-item">
+                    <p class="detail-label">Sudah Mengumpulkan</p>
+                    <p class="detail-value text-success">{{ $submissionSummary['submitted'] }}</p>
+                </div>
+                <div class="detail-item">
+                    <p class="detail-label">Belum Mengumpulkan</p>
+                    <p class="detail-value text-warning">{{ $submissionSummary['not_submitted'] }}</p>
+                </div>
+                <div class="detail-item">
+                    <p class="detail-label">Sudah Dinilai</p>
+                    <p class="detail-value">{{ $submissionSummary['graded'] }}</p>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    @if ($role === 'mahasiswa')
         <section class="section">
             <div class="section-header">
                 <div>
@@ -99,7 +154,6 @@
                     @endif
 
                     @if ($submission->grade)
-                        <!-- Hasil penilaian dosen -->
                         <div style="border-top: 1px solid var(--c-border-soft); margin-top: 18px; padding-top: 18px;">
                             <h3 class="section-title" style="font-size: 17px; margin-bottom: 12px;">Hasil Penilaian</h3>
                             <div class="detail-grid">
@@ -181,21 +235,21 @@
         </section>
     @endif
 
-    @if (auth()->user()->role === 'dosen')
+    @if ($role === 'dosen' || $role === 'admin')
         <section class="section">
             <div class="section-header">
                 <div>
-                    <h2 class="section-title">Aksi Pengampu</h2>
+                    <h2 class="section-title">Aksi Pengelolaan</h2>
                 </div>
             </div>
             <div class="form-actions">
-                <a href="{{ route('dosen.assignments.submissions.index', $assignment) }}" class="btn btn-secondary">
+                <a href="{{ route($routePrefix . '.assignments.submissions.index', $assignment) }}" class="btn btn-secondary">
                     <x-icon name="users" class="icon-sm" /> Monitoring Pengumpulan
                 </a>
-                <a href="{{ route('dosen.assignments.edit', $assignment) }}" class="btn btn-secondary">
+                <a href="{{ route($routePrefix . '.assignments.edit', $assignment) }}" class="btn btn-secondary">
                     <x-icon name="edit" class="icon-sm" /> Edit Tugas
                 </a>
-                <form method="POST" action="{{ route('dosen.assignments.destroy', $assignment) }}" onsubmit="return confirm('Hapus tugas ini?');" style="margin: 0;">
+                <form method="POST" action="{{ route($routePrefix . '.assignments.destroy', $assignment) }}" onsubmit="return confirm('Hapus tugas ini?');" style="margin: 0;">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger">

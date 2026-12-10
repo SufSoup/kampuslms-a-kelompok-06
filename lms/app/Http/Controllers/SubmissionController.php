@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\GradeGiven;
+use App\Events\SubmissionSubmitted;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Models\Assignment;
 use App\Models\Course;
@@ -76,7 +77,7 @@ class SubmissionController extends Controller
             Storage::disk('local')->delete($existing->file_path);
         }
 
-        Submission::updateOrCreate(
+        $submission = Submission::updateOrCreate(
             [
                 'assignment_id' => $assignment->id,
                 'user_id' => $request->user()->id,
@@ -90,6 +91,10 @@ class SubmissionController extends Controller
                 'is_late' => $assignment->due_at !== null && now()->gt($assignment->due_at),
             ]
         );
+
+        if (! $existing) {
+            SubmissionSubmitted::dispatch($submission);
+        }
 
         return back()->with('success', 'Tugas berhasil dikumpulkan.');
     }
@@ -152,8 +157,10 @@ class SubmissionController extends Controller
 
         GradeGiven::dispatch($grade);
 
+        $routePrefix = $request->user()->role === 'admin' ? 'admin' : 'dosen';
+
         return redirect()
-            ->route('dosen.assignments.submissions.index', $submission->assignment)
+            ->route($routePrefix.'.assignments.submissions.index', $submission->assignment)
             ->with('success', 'Nilai berhasil disimpan.');
     }
 

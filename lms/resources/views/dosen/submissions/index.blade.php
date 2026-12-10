@@ -1,6 +1,10 @@
 <x-layout title="Monitoring Pengumpulan — {{ $assignment->title }}">
+    @php
+        $routePrefix = auth()->user()->role === 'admin' ? 'admin' : 'dosen';
+    @endphp
+
     <div class="breadcrumb">
-        <a href="{{ route('dosen.assignments.show', $assignment) }}"><x-icon name="arrow-left" class="icon-sm" /> Detail Tugas</a>
+        <a href="{{ route($routePrefix . '.assignments.show', $assignment) }}"><x-icon name="arrow-left" class="icon-sm" /> Detail Tugas</a>
     </div>
 
     <div class="page-header">
@@ -66,8 +70,8 @@
                                             <a href="{{ route('submissions.download', $submission) }}" class="btn btn-secondary btn-sm">
                                                 <x-icon name="download" class="icon-sm" /> Unduh
                                             </a>
-                                            <a href="{{ route('dosen.submissions.show', $submission) }}" class="btn btn-secondary btn-sm">Detail</a>
-                                            <a href="{{ route('dosen.submissions.grade.edit', $submission) }}" class="btn btn-primary btn-sm">
+                                            <a href="{{ route($routePrefix . '.submissions.show', $submission) }}" class="btn btn-secondary btn-sm">Detail</a>
+                                            <a href="{{ route($routePrefix . '.submissions.grade.edit', $submission) }}" class="btn btn-primary btn-sm">
                                                 {{ $submission->grade ? 'Ubah nilai' : 'Beri nilai' }}
                                             </a>
                                         </div>

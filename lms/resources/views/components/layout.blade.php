@@ -26,6 +26,9 @@
                         <a href="{{ route('admin.courses.index') }}" class="nav-link {{ request()->routeIs('admin.courses.*', 'admin.materials.*') ? 'active' : '' }}">
                             <x-icon name="book" class="icon-sm" /> Mata Kuliah
                         </a>
+                        <a href="{{ route('admin.assignments.index') }}" class="nav-link {{ request()->routeIs('admin.assignments.*', 'admin.submissions.*') ? 'active' : '' }}">
+                            <x-icon name="clipboard" class="icon-sm" /> Tugas
+                        </a>
                         <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                             <x-icon name="users" class="icon-sm" /> Pengguna
                         </a>
@@ -92,6 +95,9 @@
                 @if (auth()->user()->role === 'admin')
                     <a href="{{ route('admin.courses.index') }}" class="mobile-link {{ request()->routeIs('admin.courses.*', 'admin.materials.*') ? 'active' : '' }}">
                         <x-icon name="book" class="icon-sm" /> Mata Kuliah
+                    </a>
+                    <a href="{{ route('admin.assignments.index') }}" class="mobile-link {{ request()->routeIs('admin.assignments.*', 'admin.submissions.*') ? 'active' : '' }}">
+                        <x-icon name="clipboard" class="icon-sm" /> Tugas
                     </a>
                     <a href="{{ route('admin.users.index') }}" class="mobile-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                         <x-icon name="users" class="icon-sm" /> Pengguna
